@@ -9,7 +9,7 @@
   ],
   "packageRules": [
     {
-      "description": "The pull request's own required checks build the new image only while the required Check CI results job waits on the devcontainer build.",
+      "description": "Safe while the required Check CI results job waits on the devcontainer build, which fails on a broken image.",
       "matchManagers": ["devcontainer"],
       "matchUpdateTypes": ["major"],
       "automerge": true
