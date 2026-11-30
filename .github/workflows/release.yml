@@ -17,7 +17,7 @@ jobs:
     outputs:
       newest: ${{ fromJSON(steps.newest.outputs.matrix)[0] }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Find the newest GHC
         id: newest
         uses: ./.github/actions/tested-ghc
@@ -34,7 +34,7 @@ jobs:
       # renovate: datasource=github-tags depName=haskell/cabal versioning=loose extractVersion=^cabal-install-v(?<version>\d+\.\d+\.\d+\.\d+)$
       CABAL_VERSION: "3.18.2.0"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: haskell-actions/setup@0f8e8c99d88aeb3fbfd523f1ef2c6f762d10d64d # v2
         with:
           ghc-version: ${{ needs.ghc-version.outputs.newest }}
