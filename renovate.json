@@ -10,7 +10,8 @@
   "packageRules": [
     {
       "description": "Safe while the required Check CI results job waits on the devcontainer build, which fails on a broken image.",
-      "matchManagers": ["devcontainer"],
+      "matchManagers": ["devcontainer", "dockerfile"],
+      "matchFileNames": [".devcontainer/**"],
       "matchUpdateTypes": ["major"],
       "automerge": true
     },
