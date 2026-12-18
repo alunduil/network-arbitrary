@@ -294,7 +294,7 @@ jobs:
   # doesn't gate it.
   check-renovate-commits:
     name: Check Renovate branch commits
-    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@71bab71543ed59ba8a230740cff64220ff66861b # main
+    uses: alunduil/renovate-config/.github/workflows/check-renovate-commits.yml@2ecd2080fe7cb0d213c1aef01662e875709bfa05 # main
     permissions:
       contents: read
       pull-requests: read
