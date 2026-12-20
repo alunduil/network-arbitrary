@@ -27,7 +27,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       drift: ${{ steps.check.outputs.drift }}
-      issue: ${{ steps.check.outputs.issue }}
+      report: ${{ steps.check.outputs.report }}
 
     steps:
       - name: Checkout
@@ -72,13 +72,7 @@ jobs:
           [ "$drift" = true ] || exit 0
 
           join() { printf '%s' "$1" | paste -sd, -; }
-          # create-an-issue reads the title and labels from front matter.
-          cat > ghc-drift-issue.md <<EOF
-          ---
-          title: GHC series in tested-with out of date
-          labels:
-            - enhancement
-          ---
+          cat > ghc-drift-report.md <<EOF
           \`tested-with\` should track every GHC series that upstream
           hasn't end-of-lifed (policy: #112). CI builds its matrix from it.
 
@@ -93,12 +87,12 @@ jobs:
 
           delimiter=$(openssl rand -hex 16)
           {
-            echo "issue<<$delimiter"
-            cat ghc-drift-issue.md
+            echo "report<<$delimiter"
+            cat ghc-drift-report.md
             echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
 
-  # Pull requests run detection but never file, so only this job holds
+  # Pull requests run the detection jobs, so only the filing jobs hold
   # issues: write.
   file-drift-issue:
     name: File GHC series drift issue
@@ -112,27 +106,55 @@ jobs:
       issues: write
 
     steps:
-      - name: Write drift issue
-        env:
-          ISSUE: ${{ needs.drift.outputs.issue }}
-        run: printf '%s\n' "$ISSUE" > ghc-drift-issue.md
-
-      # update_existing refreshes the open issue with the same title, so a
-      # fixed title keeps every drift run on one issue.
       - name: File or refresh drift issue
-        uses: JasonEtco/create-an-issue@1b14a70e4d8dc185e5cc76d3bec9eab20257b2c5 # v2.9.2
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          TITLE: GHC series in tested-with out of date
+          LABELS: enhancement
+          BODY: ${{ needs.drift.outputs.report }}
         with:
-          filename: ghc-drift-issue.md
-          update_existing: true
+          script: &file-or-refresh-issue |
+            // GitHub rejects longer issue bodies.
+            const MAX_BODY_LENGTH = 65_536;
+
+            const title = process.env.TITLE;
+            const labels = process.env.LABELS.split(',').map((label) => label.trim());
+            const body = process.env.BODY.slice(0, MAX_BODY_LENGTH);
+
+            const openIssues = await github.paginate(
+              github.rest.issues.listForRepo,
+              { ...context.repo, state: 'open', per_page: 100 },
+            );
+            // The API also lists pull requests. A looser title match could
+            // overwrite an unrelated issue.
+            const report = openIssues.find(
+              (issue) => !issue.pull_request && issue.title === title,
+            );
+
+            if (report) {
+              await github.rest.issues.update({
+                ...context.repo,
+                issue_number: report.number,
+                body,
+              });
+              core.info(`Updated issue #${report.number}`);
+            } else {
+              const { data: created } = await github.rest.issues.create({
+                ...context.repo,
+                title,
+                body,
+                labels,
+              });
+              core.info(`Created issue #${created.number}`);
+            }
 
   links:
     name: Check links
     runs-on: ubuntu-26.04
     timeout-minutes: 10
     outputs:
-      issue: ${{ steps.compose.outputs.issue }}
+      outcome: ${{ steps.lychee.outcome }}
+      report: ${{ steps.report.outputs.report }}
 
     steps:
       - name: Checkout
@@ -164,27 +186,16 @@ jobs:
           lychee --config lychee.toml --no-progress --mode task --format markdown './**/*.md' \
             | tee lychee/out.md "$GITHUB_STEP_SUMMARY"
 
-      # create-an-issue reads the title and labels from front matter, which
-      # lychee's report lacks.
-      - name: Compose broken-links issue
-        id: compose
+      - name: Export link report
+        id: report
         if: steps.lychee.outcome == 'failure'
         run: |
           set -euo pipefail
 
-          cat > broken-links-issue.md <<'EOF'
-          ---
-          title: Broken links detected
-          labels:
-            - documentation
-          ---
-          EOF
-          cat lychee/out.md >> broken-links-issue.md
-
           delimiter=$(openssl rand -hex 16)
           {
-            echo "issue<<$delimiter"
-            cat broken-links-issue.md
+            echo "report<<$delimiter"
+            cat lychee/out.md
             echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
 
@@ -192,7 +203,7 @@ jobs:
     name: File broken-links issue
     needs: links
     if: >-
-      needs.links.outputs.issue != ''
+      needs.links.outputs.outcome == 'failure'
       && github.event_name != 'pull_request'
     runs-on: ubuntu-26.04
     timeout-minutes: 10
@@ -200,15 +211,11 @@ jobs:
       issues: write
 
     steps:
-      - name: Write broken-links issue
-        env:
-          ISSUE: ${{ needs.links.outputs.issue }}
-        run: printf '%s\n' "$ISSUE" > broken-links-issue.md
-
       - name: File or refresh broken-links issue
-        uses: JasonEtco/create-an-issue@1b14a70e4d8dc185e5cc76d3bec9eab20257b2c5 # v2.9.2
+        uses: actions/github-script@3a2844b7e9c422d3c10d287c895573f7108da1b3 # v9.0.0
         env:
-          GITHUB_TOKEN: ${{ github.token }}
+          TITLE: Broken links detected
+          LABELS: documentation
+          BODY: ${{ needs.links.outputs.report }}
         with:
-          filename: broken-links-issue.md
-          update_existing: true
+          script: *file-or-refresh-issue
