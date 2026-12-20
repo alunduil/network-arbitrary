@@ -92,7 +92,7 @@ jobs:
             echo "$delimiter"
           } >> "$GITHUB_OUTPUT"
 
-  # Pull requests run detection but never file, so only this job holds
+  # Pull requests run the detection jobs, so only the filing jobs hold
   # issues: write.
   file-drift-issue:
     name: File GHC series drift issue
