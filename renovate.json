@@ -3,6 +3,7 @@
   "extends": [
     "github>alunduil/renovate-config",
     "github>alunduil/renovate-config:automerge-minor",
+    "github>alunduil/renovate-config:haskell-test-only(case-insensitive, tasty, tasty-quickcheck, test-invariant)",
     "github>alunduil/renovate-config:haskell"
   ],
   "packageRules": [
