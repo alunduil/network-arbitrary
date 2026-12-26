@@ -4,6 +4,12 @@
     "dockerfile": "Dockerfile"
   },
   "features": {
+    // The node feature installs python3-minimal, which lacks standard library
+    // modules that prek needs to build hook environments.
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "os-provided",
+      "installTools": false
+    },
     // The Claude Code feature can't install Node on this base image.
     "ghcr.io/devcontainers/features/node:2": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}
