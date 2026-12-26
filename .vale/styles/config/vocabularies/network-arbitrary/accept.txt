@@ -5,5 +5,6 @@
 # Accepted terms double as Microsoft.Headings exceptions, which is what
 # keeps the lowercase package name in the README title.
 
+devcontainers?
 Hackage
 network-arbitrary

@@ -268,14 +268,31 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      # post-create.sh already fails the build when a tool won't install. It
-      # never runs ghc, so runCmd checks that the user's PATH reaches it.
-      - name: Build the devcontainer and check its tools
-        uses: devcontainers/ci@513af61f4de4f75d37e4438f184ba4358f0fc1ca # v0.3.1900000450
         with:
-          push: never
-          runCmd: ghc --version
+          fetch-depth: 2
+
+      # `Check CI results` fails a pull request that skips a job, so only the
+      # build step is conditional. HEAD^1 is the base branch on a pull request
+      # and the previous commit on main.
+      - name: Detect devcontainer changes
+        id: diff
+        run: |
+          # post-create.sh reads tool versions from network-arbitrary.cabal and
+          # ci.yml.
+          devcontainer_inputs=(
+            .devcontainer mise.toml mise.lock .pre-commit-config.yaml
+            .github/actions/smoke-test-devcontainer
+            .github/workflows/ci.yml network-arbitrary.cabal
+          )
+          if git diff --quiet HEAD^1 HEAD -- "${devcontainer_inputs[@]}"; then
+            echo "::notice::Skipped the build: no devcontainer inputs changed."
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Smoke-test the devcontainer
+        if: steps.diff.outputs.changed == 'true'
+        uses: ./.github/actions/smoke-test-devcontainer
 
   dependency-review:
     name: Review dependencies

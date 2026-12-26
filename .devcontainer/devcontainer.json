@@ -4,6 +4,12 @@
     "dockerfile": "Dockerfile"
   },
   "features": {
+    // prek needs Python's full standard library to build hook environments.
+    // The node feature installs only python3-minimal.
+    "ghcr.io/devcontainers/features/python:1": {
+      "version": "os-provided",
+      "installTools": false
+    },
     // The Claude Code feature can't install Node on this base image.
     "ghcr.io/devcontainers/features/node:2": {},
     "ghcr.io/anthropics/devcontainer-features/claude-code:1": {}

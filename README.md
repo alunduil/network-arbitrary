@@ -50,8 +50,29 @@ main = generate (arbitrary @URI) >>= print
 * Submit [issues] for problems or questions
 * Submit [pull requests] for proposed changes
 
+### Set up a development environment
+
+The devcontainer installs the tools that CI uses, including GHC and cabal.
+[Open the repository in a Codespace][codespace], or open your clone in an editor
+that supports [devcontainers].
+
+To check the environment, run the smoke test inside it:
+
+```bash
+.devcontainer/smoke-test.sh
+```
+
+The smoke test checks that:
+
+* every tool in `mise.toml` is installed
+* GHC runs
+* the pre-commit hooks pass on every file
+* a commit succeeds in a temporary clone with the hooks installed
+
 [arbitrary]: https://hackage.haskell.org/package/QuickCheck/docs/Test-QuickCheck-Arbitrary.html#t:Arbitrary
+[codespace]: https://codespaces.new/alunduil/network-arbitrary
 [design-use-quickcheck]: https://begriffs.com/posts/2017-01-14-design-use-quickcheck.html
+[devcontainers]: https://containers.dev/supporting
 [hackage]: https://hackage.haskell.org/package/network-arbitrary
 [issues]: https://github.com/alunduil/network-arbitrary/issues
 [network-category]: https://hackage.haskell.org/packages/#cat:Network
