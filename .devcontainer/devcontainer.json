@@ -4,8 +4,8 @@
     "dockerfile": "Dockerfile"
   },
   "features": {
-    // The node feature installs python3-minimal, which lacks standard library
-    // modules that prek needs to build hook environments.
+    // prek needs Python's full standard library to build hook environments.
+    // The node feature installs only python3-minimal.
     "ghcr.io/devcontainers/features/python:1": {
       "version": "os-provided",
       "installTools": false

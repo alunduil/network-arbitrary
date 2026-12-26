@@ -271,15 +271,14 @@ jobs:
         with:
           fetch-depth: 2
 
-      # `Check CI results` fails a pull request that skips a job, so the
-      # condition is on the build step. HEAD^1 is the base branch on a pull
-      # request, and the previous commit on main. A failed diff counts as a
-      # change.
+      # `Check CI results` fails a pull request that skips a job, so only the
+      # build step is conditional. HEAD^1 is the base branch on a pull request
+      # and the previous commit on main.
       - name: Detect devcontainer changes
         id: diff
         run: |
-          # post-create.sh reads the GHC version from the cabal file and the
-          # cabal version from this workflow.
+          # post-create.sh reads tool versions from network-arbitrary.cabal and
+          # ci.yml.
           devcontainer_inputs=(
             .devcontainer mise.toml mise.lock .pre-commit-config.yaml
             .github/actions/smoke-test-devcontainer

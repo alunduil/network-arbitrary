@@ -64,10 +64,10 @@ To check the environment, run the smoke test inside it:
 
 The smoke test checks that:
 
-* no tool in `mise.toml` is missing
+* every tool in `mise.toml` is installed
 * GHC runs
 * the pre-commit hooks pass on every file
-* a commit succeeds with the hooks installed, in a temporary clone
+* a commit succeeds in a temporary clone with the hooks installed
 
 [arbitrary]: https://hackage.haskell.org/package/QuickCheck/docs/Test-QuickCheck-Arbitrary.html#t:Arbitrary
 [codespace]: https://codespaces.new/alunduil/network-arbitrary

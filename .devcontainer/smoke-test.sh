@@ -2,8 +2,8 @@
 set -euo pipefail
 
 check_tools_installed() {
-  echo "==> Every tool in mise.toml is installed"
-  # mise lists missing tools but still exits zero.
+  echo "==> Checking for missing tools"
+  # mise exits zero even when tools are missing.
   local missing
   missing=$(mise ls --missing)
   if [ -n "$missing" ]; then
@@ -13,17 +13,16 @@ check_tools_installed() {
 }
 
 check_ghc_runs() {
-  echo "==> GHC runs"
+  echo "==> Running GHC"
   ghc --version
 }
 
 check_hooks_pass() {
-  echo "==> The hooks pass on every file"
+  echo "==> Running the hooks on every file"
   prek run --all-files --show-diff-on-failure
 }
 
-# A checkout shared with the host can carry a hook that the container can't
-# run, so test that hook when there is one.
+# A checkout shared with the host can carry a hook that fails in the container.
 install_hook() {
   local existing=$1
   if [ -e "$existing" ]; then
@@ -33,10 +32,9 @@ install_hook() {
   fi
 }
 
-# Commits in a throwaway clone, so the caller's branch and index stay
-# untouched. The subshell body confines the cd, export, and trap.
+# A temporary clone protects the caller's branch and index.
 check_commit_succeeds() (
-  echo "==> A commit succeeds with the hooks installed"
+  echo "==> Committing with the hooks installed"
   hook=$(realpath "$(git rev-parse --git-path hooks/pre-commit)")
   scratch=$(mktemp -d)
   trap 'rm -rf "$scratch"' EXIT
