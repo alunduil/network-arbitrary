@@ -17,7 +17,8 @@ first_match() {
 ghc=$(first_match 's/^ *GHC *== *\([0-9.]*\).*$/\1/p' network-arbitrary.cabal)
 cabal=$(first_match 's/^ *CABAL_VERSION: "\(.*\)"$/\1/p' .github/workflows/ci.yml)
 
-# ghcup gives up on the first failed download. GHCUP_CURL_OPTS is undocumented.
+# ghcup doesn't retry failed downloads. Its docs omit GHCUP_CURL_OPTS, which
+# passes options to curl.
 ghcup_install() {
   GHCUP_CURL_OPTS="--retry 5" ghcup install "$1" "$2" --set
 }
